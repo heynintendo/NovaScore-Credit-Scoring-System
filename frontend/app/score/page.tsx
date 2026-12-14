@@ -73,12 +73,9 @@ export default function ScorePage() {
                   style={{ color: "#D88B8B" }}
                 >
                   <p className="label-mono mb-2" style={{ color: "#D88B8B" }}>
-                    Could not reach scoring service
+                    {error.includes("(422)") ? "Input out of range" : "Could not reach scoring service"}
                   </p>
                   <p className="text-pretty leading-relaxed">{error}</p>
-                  <p className="mt-3 text-xs text-cream-muted">
-                    Set <code className="font-mono text-gold">NEXT_PUBLIC_API_URL</code> to the API base URL.
-                  </p>
                 </motion.div>
               ) : null}
             </AnimatePresence>

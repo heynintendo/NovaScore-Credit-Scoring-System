@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import { useEffect, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import type { FamilyStatus, ScoreRequest } from "@/lib/types";
 import { SAMPLE_APPLICANT } from "@/lib/api";
@@ -383,6 +384,16 @@ function CurrencyField({
   step: number;
   onChange: (v: number) => void;
 }) {
+  const [draft, setDraft] = useState(String(value));
+  useEffect(() => setDraft(String(value)), [value]);
+
+  const commit = () => {
+    const n = parseFloat(draft);
+    const next = Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : value;
+    setDraft(String(next));
+    if (next !== value) onChange(next);
+  };
+
   return (
     <label className="block">
       <span className="label-mono">{label}</span>
@@ -393,14 +404,21 @@ function CurrencyField({
         <input
           type="number"
           inputMode="numeric"
-          value={value}
+          value={draft}
           min={min}
           max={max}
           step={step}
-          onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+          }}
           className="w-full rounded-md border border-cream/15 bg-transparent py-2.5 pl-8 pr-4 font-mono text-sm tabular-nums text-cream outline-none transition-colors focus:border-gold/60"
         />
       </div>
+      <p className="mt-1.5 font-mono text-[11px] text-cream-muted">
+        {min.toLocaleString()} to {max.toLocaleString()}
+      </p>
     </label>
   );
 }
